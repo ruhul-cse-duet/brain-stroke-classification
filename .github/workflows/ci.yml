@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        working-directory: Brain Stroke Streamlit
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Import smoke tests
+        working-directory: Brain Stroke Streamlit
+        run: |
+          python - << 'PY'
+          import importlib
+          for mod in [
+            'streamlit_app',
+            'src.models',
+            'src.preprocessing',
+            'src.ui',
+            'src.visualize',
+          ]:
+              importlib.import_module(mod)
+          print('Imports OK')
+          PY
+
+
